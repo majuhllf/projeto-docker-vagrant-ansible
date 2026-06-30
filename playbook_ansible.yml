@@ -1,0 +1,39 @@
+---
+- hosts: all
+  become: yes
+
+  tasks:
+
+    - name: Atualizar cache do sistema
+      apt:
+        update_cache: yes
+
+    - name: Atualizar pacotes instalados
+      apt:
+        upgrade: dist
+
+    - name: Instalar Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Iniciar Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Instalar Docker Compose
+      apt:
+        name: docker-compose
+        state: present
+
+    - name: Copiar docker-compose.yml
+      copy:
+        src: docker-compose.yml
+        dest: /home/vagrant/docker-compose.yml
+
+    - name: Executar Docker Compose
+      command: docker-compose up -d
+      args:
+        chdir: /home/vagrant

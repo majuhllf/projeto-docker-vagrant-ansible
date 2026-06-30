@@ -1,0 +1,53 @@
+services:
+
+  webproxy:
+    image: juliallf/nginx-personalizado:latest
+    container_name: webproxy
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      - webserver
+
+    networks:
+      - wordpress
+
+  webserver:
+    image: wordpress:latest
+    container_name: webserver
+
+    environment:
+      WORDPRESS_DB_HOST: database
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: senha123
+      WORDPRESS_DB_NAME: wordpress
+
+    volumes:
+      - app:/var/www/html
+
+    networks:
+      - wordpress
+
+  database:
+    image: mysql:latest
+    container_name: database
+
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: senha123
+      MYSQL_ROOT_PASSWORD: root123
+
+    volumes:
+      - my:/var/lib/mysql
+
+    networks:
+      - wordpress
+
+volumes:
+  app:
+  my:
+
+networks:
+  wordpress:
