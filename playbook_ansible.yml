@@ -12,10 +12,45 @@
       apt:
         upgrade: dist
 
-    - name: Instalar Docker
+    - name: Instalar dependências
       apt:
-        name: docker.io
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
         state: present
+
+    - name: Criar diretório para chave GPG
+      file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Adicionar chave GPG do Docker
+      shell: |
+        curl -fsSL https://download.docker.com/linux/debian/gpg | \
+        gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+      args:
+        creates: /etc/apt/keyrings/docker.gpg
+
+    - name: Adicionar repositório oficial do Docker
+      apt_repository:
+        repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian bookworm stable"
+        state: present
+
+    - name: Atualizar cache após adicionar repositório
+      apt:
+        update_cache: yes
+
+    - name: Instalar Docker mais recente
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: latest
 
     - name: Iniciar Docker
       service:
@@ -23,17 +58,13 @@
         state: started
         enabled: yes
 
-    - name: Instalar Docker Compose
-      apt:
-        name: docker-compose
-        state: present
-
     - name: Copiar docker-compose.yml
       copy:
         src: docker-compose.yml
         dest: /home/vagrant/docker-compose.yml
 
     - name: Executar Docker Compose
-      command: docker-compose up -d
+      command: docker compose up -d
       args:
         chdir: /home/vagrant
+
